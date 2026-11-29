@@ -1,5 +1,13 @@
 # Maxx ERP: foundation
 
+## Fresh Supabase project? Use one file
+`supabase/00_full_setup.sql` contains everything from every file in this folder, already combined in the
+correct order, for a brand new/empty Supabase project. Paste its entire contents into one SQL Editor query
+and run it once — no more running files one by one or hitting "missing group/column" errors from a skipped
+step. It ends by re-applying the table grants as a safety net.
+Use the individual files (like `capital.sql`, `jewellery.sql`, etc.) only when you need to apply ONE new
+change to a project that is already running, not for a fresh setup.
+
 ## Setup (about 10 minutes, all free)
 **Run `supabase/000_grants.sql` first, before anything else**, and again after each new SQL file if you ever see
 a "permission denied for table ..." error. Tables created via the SQL Editor don't automatically get the grants
@@ -131,5 +139,3 @@ New drawer group "Users" (only the owner sees it): Add New / Update / Delete sta
 Accountant, Karigar, Operator). Each login signs in with its own mobile number + password the same way the
 original business login does. Limitations: a new login can never be given the Owner role, the owner's own
 login cannot be edited or removed here, and you cannot delete the login you're currently signed in as.
-#   m a x x - e r p  
- 

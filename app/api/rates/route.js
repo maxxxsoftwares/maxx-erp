@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import * as signalR from '@microsoft/signalr';
+import 'ws'; // side-effect import so Vercel's dependency tracer is forced to include this package
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 export const maxDuration = 30;

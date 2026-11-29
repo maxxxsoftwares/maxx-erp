@@ -20,9 +20,9 @@ export default function Gateway() {
   }, [sel]);
   return (<Shell title={t('gateway')} company={b.tenant?.name}>
     <div className="tmenu" style={{ maxWidth: 420, margin: '0 auto' }}>
-      {ITEMS.map(([k, href, key]) => !href ? <h3 key={k}>{t(k)}</h3> :
+      {ITEMS.map(([k, href]) => !href ? <h3 key={k}>{t(k)}</h3> :
         <div key={k} className={NAV[sel][1] === href ? 'sel' : ''} onClick={() => r.push(href)} onMouseEnter={() => setSel(NAV.findIndex(n => n[1] === href))}>
-          {t(k)}{key && <span style={{ float: 'right', opacity: .7 }}>{key}</span>}
+          {t(k)}
         </div>)}
     </div></Shell>);
 }

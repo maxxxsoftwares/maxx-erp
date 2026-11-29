@@ -116,8 +116,8 @@ export default function AppFrame({ children }) {
   const kb = k => k && <span className="kb">{k}</span>;
   const row = i => i.sub
     ? <button key={i.k} className="di" onMouseEnter={e => showFly(e, i)} onMouseLeave={hideFly} onClick={e => showFly(e, i)}><span>{t(i.k)}</span><span aria-hidden="true">›</span></button>
-    : hrefOf(i, st) ? <button key={i.k} className={'di' + (path === hrefOf(i, st).split('#')[0] ? ' on' : '')} onClick={() => go(hrefOf(i, st))}><span>{t(i.k)}{i.k === 'customerChat' && unread > 0 && <span className="badge" style={{ background: '#d9534f', color: '#fff' }}>{unread}</span>}</span>{kb(i.key)}</button>
-    : <span key={i.k} className="di off"><span>{t(i.k)} <small>({t('soon')})</small></span>{kb(i.key)}</span>;
+    : hrefOf(i, st) ? <button key={i.k} className={'di' + (path === hrefOf(i, st).split('#')[0] ? ' on' : '')} onClick={() => go(hrefOf(i, st))}><span>{t(i.k)}{i.k === 'customerChat' && unread > 0 && <span className="badge" style={{ background: '#d9534f', color: '#fff' }}>{unread}</span>}</span></button>
+    : <span key={i.k} className="di off"><span>{t(i.k)} <small>({t('soon')})</small></span></span>;
 
   return (<div className="frame">
     <div className="ftop"><div className="fbar">

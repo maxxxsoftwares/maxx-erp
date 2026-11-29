@@ -1,6 +1,12 @@
 {
-  "/page": "app/page.js",
-  "/_not-found/page": "app/_not-found/page.js",
   "/api/rates/route": "app/api/rates/route.js",
-  "/dashboard/page": "app/dashboard/page.js"
+  "/api/settings/mcx-watcher/route": "app/api/settings/mcx-watcher/route.js",
+  "/api/settings/karat/route": "app/api/settings/karat/route.js",
+  "/api/settings/hsn/route": "app/api/settings/hsn/route.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/jewellery/stock-group/page": "app/jewellery/stock-group/page.js",
+  "/books/voucher-payment/page": "app/books/voucher-payment/page.js",
+  "/books/voucher/[type]/page": "app/books/voucher/[type]/page.js",
+  "/books/financials/page": "app/books/financials/page.js",
+  "/books/voucher-contra/page": "app/books/voucher-contra/page.js"
 }

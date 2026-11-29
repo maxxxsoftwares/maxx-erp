@@ -52,15 +52,9 @@ create policy "own messages" on messages for all using (customer_id = auth.uid()
 
 -- A customer sees only their own ledger's statement, never anyone else's
 create function my_ledger_statement()
-<<<<<<< HEAD
 returns table(vdate date, vtype text, vno int, narration text, dr numeric, cr numeric)
 language sql stable security definer set search_path = public as $$
   select v.vdate, v.vtype, v.vno, v.narration, vl.dr, vl.cr
-=======
-returns table(vdate date, vtype text, vno int, narration text, dr numeric, cr numeric, wg text)
-language sql stable security definer set search_path = public as $$
-  select v.vdate, v.vtype, v.vno, v.narration, vl.dr, vl.cr, vl.wg
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
   from voucher_lines vl join vouchers v on v.id = vl.voucher_id
   where vl.ledger_id = my_ledger_id() and v.status = 'posted'
   order by v.vdate, v.vno

@@ -15,10 +15,7 @@ const ICON = {
   display: 'M18 20V10 M12 20V4 M6 20v-6',
   settings: 'M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6',
   backupRestore: 'M12 8c4.42 0 8-1.12 8-2.5S16.42 3 12 3 4 4.12 4 5.5 7.58 8 12 8z M4 5.5v13C4 19.88 7.58 21 12 21s8-1.12 8-2.5v-13 M4 12c0 1.38 3.58 2.5 8 2.5s8-1.12 8-2.5',
-<<<<<<< HEAD
   usersGroup: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
-=======
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
   importExport: 'M17 1l4 4-4 4 M3 11V9a4 4 0 0 1 4-4h14 M7 23l-4-4 4-4 M21 13v2a4 4 0 0 1-4 4H3',
 };
 const Ico = ({ k }) => <svg className="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[k] || ICON.display} /></svg>;
@@ -36,11 +33,7 @@ function Calc({ onClose }) {
 export default function AppFrame({ children }) {
   const { t, toggle } = useT(); const r = useRouter(); const path = usePathname();
   const [tn, setTn] = useState(null); const [many, setMany] = useState(false); const [open, setOpen] = useState(false);
-<<<<<<< HEAD
   const [openG, setOpenG] = useState({}); const [me, setMe] = useState(''); const [role, setRole] = useState(''); const [calc, setCalc] = useState(false); const [fly, setFly] = useState(null); const [menu, setMenu] = useState(false); const [unread, setUnread] = useState(0); const timer = useRef();
-=======
-  const [openG, setOpenG] = useState({}); const [me, setMe] = useState(''); const [role, setRole] = useState(''); const [calc, setCalc] = useState(false); const [fly, setFly] = useState(null); const [menu, setMenu] = useState(false); const timer = useRef();
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
   const st = tn?.setup_type, groups = st ? menuFor(st, role) : [];
   useEffect(() => { (async () => {
     const { data: { user } } = await supabase.auth.getUser(); if (!user) return r.replace('/');
@@ -48,15 +41,12 @@ export default function AppFrame({ children }) {
     if (!data?.tenants) return r.replace('/'); setTn(data.tenants); setMe(data.name || ''); setRole(data.role || '');
     const { count } = await supabase.from('user_tenants').select('tenant_id', { count: 'exact', head: true }); setMany((count || 0) > 1);
   })(); }, []);
-<<<<<<< HEAD
   useEffect(() => {
     if (!['owner', 'manager'].includes(role)) return;
     let on = true;
     const poll = () => supabase.rpc('unread_counts_staff').then(({ data }) => { if (on) setUnread((data || []).reduce((s, x) => s + x.unread, 0)); });
     poll(); const i = setInterval(poll, 8000); return () => { on = false; clearInterval(i); };
   }, [role]);
-=======
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
   useEffect(() => { setOpen(false); setFly(null); }, [path]);
   // Menu starts fully collapsed on the desktop; on any other page only the group holding that page opens
   useEffect(() => {
@@ -126,11 +116,7 @@ export default function AppFrame({ children }) {
   const kb = k => k && <span className="kb">{k}</span>;
   const row = i => i.sub
     ? <button key={i.k} className="di" onMouseEnter={e => showFly(e, i)} onMouseLeave={hideFly} onClick={e => showFly(e, i)}><span>{t(i.k)}</span><span aria-hidden="true">›</span></button>
-<<<<<<< HEAD
     : hrefOf(i, st) ? <button key={i.k} className={'di' + (path === hrefOf(i, st).split('#')[0] ? ' on' : '')} onClick={() => go(hrefOf(i, st))}><span>{t(i.k)}{i.k === 'customerChat' && unread > 0 && <span className="badge" style={{ background: '#d9534f', color: '#fff' }}>{unread}</span>}</span>{kb(i.key)}</button>
-=======
-    : hrefOf(i, st) ? <button key={i.k} className={'di' + (path === hrefOf(i, st).split('#')[0] ? ' on' : '')} onClick={() => go(hrefOf(i, st))}><span>{t(i.k)}</span>{kb(i.key)}</button>
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
     : <span key={i.k} className="di off"><span>{t(i.k)} <small>({t('soon')})</small></span>{kb(i.key)}</span>;
 
   return (<div className="frame">

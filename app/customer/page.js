@@ -9,11 +9,7 @@ export default function CustomerPortal() {
   const [me, setMe] = useState(null); const [tab, setTab] = useState('ledger');
   const [stmt, setStmt] = useState([]); const [tags, setTags] = useState([]); const [cart, setCart] = useState({});
   const [orders, setOrders] = useState([]); const [msgs, setMsgs] = useState([]); const [body, setBody] = useState('');
-<<<<<<< HEAD
   const [err, setErr] = useState(''); const [ok, setOk] = useState(''); const [unread, setUnread] = useState(0); const bottom = useRef();
-=======
-  const [err, setErr] = useState(''); const [ok, setOk] = useState(''); const bottom = useRef();
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 
   useEffect(() => { (async () => {
     const { data: { user } } = await supabase.auth.getUser(); if (!user) return r.replace('/customer-login');
@@ -25,16 +21,12 @@ export default function CustomerPortal() {
     if (tab === 'catalogue') supabase.from('tags').select('id,tag_no,description,metal,net_wt,purity,image_url,item_categories(name)').eq('status', 'in_stock').limit(200).then(({ data }) => setTags(data || []));
     if (tab === 'orders') supabase.from('orders').select('id,status,note,created_at,order_items(description,qty)').order('created_at', { ascending: false }).then(({ data }) => setOrders(data || []));
   }, [tab, me]);
-<<<<<<< HEAD
   useEffect(() => { if (!me) return; let on = true;
     const poll = () => supabase.rpc('unread_count_customer').then(({ data }) => { if (on) setUnread(data || 0); });
     poll(); const i = setInterval(poll, 8000); return () => { on = false; clearInterval(i); };
   }, [me]);
   useEffect(() => { if (tab !== 'chat' || !me) return; let on = true;
     supabase.rpc('mark_thread_read_by_customer').then(() => setUnread(0));
-=======
-  useEffect(() => { if (tab !== 'chat' || !me) return; let on = true;
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
     const load = () => supabase.from('messages').select('*').order('created_at').then(({ data }) => { if (on) setMsgs(data || []); });
     load(); const t2 = setInterval(load, 4000); return () => { on = false; clearInterval(t2); };
   }, [tab, me]);
@@ -62,24 +54,14 @@ export default function CustomerPortal() {
     <div className="wrap">
       <h1 style={{ marginBottom: 4 }}>{t('custWelcome')}, {me.name}</h1>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
-<<<<<<< HEAD
         {TAB('ledger', t('myLedger'))}{TAB('catalogue', t('catalogue'))}{TAB('orders', t('myOrders'))}{TAB('chat', <>{t('chat')}{unread > 0 && <span className="badge" style={{ background: '#fff', color: '#d9534f' }}>{unread}</span>}</>)}</div>
-=======
-        {TAB('ledger', t('myLedger'))}{TAB('catalogue', t('catalogue'))}{TAB('orders', t('myOrders'))}{TAB('chat', t('chat'))}</div>
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
       {err && <div className="err">{err}</div>}{ok && <div className="ok">{ok}</div>}
 
       {tab === 'ledger' && <div className="card">
         <p><b>{t('myBalance')}: </b>{money(Math.abs(bal))} {bal >= 0 ? 'Dr' : 'Cr'}</p>
-<<<<<<< HEAD
         <table className="tt"><thead><tr><th>{t('date')}</th><th>{t('voucherType')}</th><th className="num">{t('debit')}</th><th className="num">{t('credit')}</th></tr></thead>
           <tbody>{!stmt.length && <tr><td colSpan={4} className="muted">{t('noEntries')}</td></tr>}
             {stmt.map((x, i) => <tr key={i}><td>{x.vdate}</td><td>{t(x.vtype)} #{x.vno}</td><td className="num">{+x.dr ? money(x.dr) : ''}</td><td className="num">{+x.cr ? money(x.cr) : ''}</td></tr>)}</tbody></table>
-=======
-        <table className="tt"><thead><tr><th>{t('date')}</th><th>{t('voucherType')}</th><th className="num">{t('debit')}</th><th className="num">{t('credit')}</th><th>{t('wgColumn')}</th></tr></thead>
-          <tbody>{!stmt.length && <tr><td colSpan={5} className="muted">{t('noEntries')}</td></tr>}
-            {stmt.map((x, i) => <tr key={i}><td>{x.vdate}</td><td>{t(x.vtype)} #{x.vno}</td><td className="num">{+x.dr ? money(x.dr) : ''}</td><td className="num">{+x.cr ? money(x.cr) : ''}</td><td><span className={x.wg === 'G' ? 'wg-gray' : 'wg-white'}>{x.wg === 'G' ? 'G' : ' '}</span></td></tr>)}</tbody></table>
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
       </div>}
 
       {tab === 'catalogue' && <>

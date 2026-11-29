@@ -2,11 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
-<<<<<<< HEAD
 import { useTenant, today, capFirst } from '../../../lib/acc';
-=======
-import { useTenant, today } from '../../../lib/acc';
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 import { useT } from '../../../lib/i18n';
 import GShell from '../gshell';
 const item = () => ({ description: '', metal: 'gold', gross_wt: '', net_wt: '', purity: '', est_value: '' });
@@ -24,11 +20,7 @@ export default function NewLoan() {
   return (<GShell title={t('newLoan')} company={tn.tenant?.name}>
     <form onSubmit={save}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: '0 12px' }}>
-<<<<<<< HEAD
         <div><label>{t('customer')}</label><input required value={f.customer_name} onChange={e => setF({ ...f, customer_name: capFirst(e.target.value) })} /></div>
-=======
-        <div><label>{t('customer')}</label><input required value={f.customer_name} onChange={set('customer_name')} /></div>
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
         <div><label>{t('mobile')}</label><input inputMode="numeric" maxLength={10} value={f.mobile} onChange={set('mobile')} /></div>
         <div><label>{t('loanDate')}</label><input type="date" required value={f.loan_date} onChange={set('loan_date')} /></div>
         <div><label>{t('principal')}</label><input required inputMode="decimal" value={f.principal} onChange={set('principal')} /></div>

@@ -2,11 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
-<<<<<<< HEAD
 import { useBooks, useHash, capFirst } from '../../../lib/acc';
-=======
-import { useBooks, useHash } from '../../../lib/acc';
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 import { useT } from '../../../lib/i18n';
 
 const blank = { name: '', alias: '', parent_id: null, nature: 'asset' };
@@ -97,11 +93,7 @@ export default function Groups() {
       <div className="tgl">
         <div className="fr"><label>{t('nameLabel')}</label><span>:</span>
           <input className="tf big" ref={ref('name')} autoComplete="off" value={picking ? q : f.name} readOnly={locked}
-<<<<<<< HEAD
             onChange={e => picking ? (setQ(e.target.value), setIdx(0), setOpen(true)) : setF({ ...f, name: capFirst(e.target.value) })}
-=======
-            onChange={e => picking ? (setQ(e.target.value), setIdx(0), setOpen(true)) : setF({ ...f, name: e.target.value })}
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
             onBlur={() => picking && setOpen(false)}
             onKeyDown={picking ? nav(pick) : enter('name')} /></div>
         {picking && <div className="hint">{mode === 'delete' ? t('selectDelete') : t('selectAlter')}</div>}

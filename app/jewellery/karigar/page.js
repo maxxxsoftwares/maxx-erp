@@ -2,11 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
-<<<<<<< HEAD
 import { useTenant, money, capFirst } from '../../../lib/acc';
-=======
-import { useTenant, money } from '../../../lib/acc';
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 import { balances } from '../../../lib/karigar';
 import { useT } from '../../../lib/i18n';
 import JShell from '../jshell';
@@ -38,11 +34,7 @@ export default function Karigars() {
           <td><b>{k.name}</b><div className="muted">{k.mobile}</div></td><td className="num">{k.b.gold.toFixed(3)}</td><td className="num">{k.b.silver.toFixed(3)}</td><td className="num">{money(k.b.cash)}</td></tr>)}</tbody></table>
     <form onSubmit={add} className="card" style={{ marginTop: 14 }}><b>{t('addKarigar')}</b>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: '0 12px' }}>
-<<<<<<< HEAD
         <div><label>{t('ledgerName')}</label><input required value={f.name} onChange={e => setF({ ...f, name: capFirst(e.target.value) })} /></div>
-=======
-        <div><label>{t('ledgerName')}</label><input required value={f.name} onChange={set('name')} /></div>
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
         <div><label>{t('mobile')}</label><input inputMode="numeric" maxLength={10} value={f.mobile} onChange={set('mobile')} /></div>
         <div><label>{t('address')}</label><input value={f.address} onChange={set('address')} /></div>
         <div><label>{t('wastagePct')}</label><input inputMode="decimal" value={f.wastage_pct} onChange={set('wastage_pct')} /></div>

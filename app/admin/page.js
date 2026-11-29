@@ -18,18 +18,11 @@ export default function Admin() {
   const token = async () => (await supabase.auth.getSession()).data.session?.access_token;
   const load = async () => { const { data } = await supabase.from('tenants').select('*').order('created_at', { ascending:false }); setList(data || []); };
   useEffect(() => { (async () => {
-<<<<<<< HEAD
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) return r.replace('/');
     const res = await fetch('/api/auth/is-admin', { headers: { Authorization: 'Bearer ' + session.access_token } });
     const j = await res.json().catch(() => ({ isAdmin: false }));
     if (!j.isAdmin) { console.warn('Super admin check failed:', j.reason, j.detail || ''); return r.replace('/'); }
-=======
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return r.replace('/');
-    const { data } = await supabase.from('profiles').select('is_super_admin').eq('id', user.id).single();
-    if (!data?.is_super_admin) return r.replace('/');
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
     setReady(true); load();
   })(); }, []);
   async function create(e) {

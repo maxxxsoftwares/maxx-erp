@@ -15,13 +15,9 @@ const live = m => { try { const j = JSON.parse(localStorage.getItem('liveRates')
 
 export default function Form({ b, type, initial }) {
   const { t } = useT(); const r = useRouter(); const isJ = !!initial || ['journal', 'contra', 'sales', 'purchase'].includes(type), isPay = type === 'payment';
-<<<<<<< HEAD
   const [date, setDate] = useState(initial?.date || today()); const [narr, setNarr] = useState(initial?.narr || '');
   const hashParty = (!initial && typeof window !== 'undefined') ? new URLSearchParams(window.location.hash.slice(1)).get('party') : '';
   const [party, setParty] = useState(hashParty || '');
-=======
-  const [date, setDate] = useState(initial?.date || today()); const [narr, setNarr] = useState(initial?.narr || ''); const [party, setParty] = useState('');
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
   const [rows, setRows] = useState(initial ? initial.rows : isJ ? [{ ...blank(), side: 'Dr' }, { ...blank(), side: 'Cr' }] : [blank()]);
   const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const L = b.ledgers, gn = l => l.account_groups?.name;
@@ -37,14 +33,8 @@ export default function Form({ b, type, initial }) {
     else if (row.mode === 'cash' && !ledger) ledger = cash[0]?.id;
     return { ledger, metal, amount: metal ? valOf(row, metal) : n2(row.amount), fine: metal ? fineOf(row) : null };
   };
-<<<<<<< HEAD
   const mk = (x, row, dr) => ({ ledger_id: x.ledger, dr: dr ? x.amount : 0, cr: dr ? 0 : x.amount, metal: x.metal,
     gross_wt: x.metal ? +row.gross || null : null, purity: x.metal ? +row.purity || null : null, fine_wt: x.fine, rate: x.metal ? +row.rate || null : null });
-=======
-  const getWG = () => typeof window !== 'undefined' ? sessionStorage.getItem('entryMode') === 'gray' ? 'G' : '' : '';
-const mk = (x, row, dr) => ({ ledger_id: x.ledger, dr: dr ? x.amount : 0, cr: dr ? 0 : x.amount, metal: x.metal,
-    gross_wt: x.metal ? +row.gross || null : null, purity: x.metal ? +row.purity || null : null, fine_wt: x.fine, rate: x.metal ? +row.rate || null : null, wg: getWG() });
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 
   const res = rows.map(resolve);
   let lines = [];

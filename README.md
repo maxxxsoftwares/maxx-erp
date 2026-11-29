@@ -1,12 +1,9 @@
 # Maxx ERP: foundation
 
 ## Setup (about 10 minutes, all free)
-<<<<<<< HEAD
 **Run `supabase/000_grants.sql` first, before anything else**, and again after each new SQL file if you ever see
 a "permission denied for table ..." error. Tables created via the SQL Editor don't automatically get the grants
 that Supabase's own Table Editor adds, so without this step even the service_role key can be refused access.
-=======
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 1. Create a free project at supabase.com. Open SQL Editor and run `supabase/schema.sql`.
 2. In Supabase > Authentication > Users, add your own user (email + password). Copy its UUID.
 3. Run the last commented line of schema.sql with your UUID, to become super admin.
@@ -105,7 +102,6 @@ They can then see their own ledger statement, browse in-stock items (Jewellery t
 nicer look — not built yet is a photo-upload screen for tags), place simple orders, and chat with the owner/manager
 (Settings > Customer Chat on the staff side). Order fulfilment, invoicing from an order, and push notifications for
 new messages are not built yet.
-<<<<<<< HEAD
 
 ## Tag photos, orders → sales voucher, chat badges
 Run `supabase/chat_notify.sql` (after customer_portal.sql).
@@ -135,5 +131,5 @@ New drawer group "Users" (only the owner sees it): Add New / Update / Delete sta
 Accountant, Karigar, Operator). Each login signs in with its own mobile number + password the same way the
 original business login does. Limitations: a new login can never be given the Owner role, the owner's own
 login cannot be edited or removed here, and you cannot delete the login you're currently signed in as.
-=======
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
+#   m a x x - e r p  
+ 

@@ -2,11 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
-<<<<<<< HEAD
 import { useBooks, useHash, capFirst } from '../../../lib/acc';
-=======
-import { useBooks, useHash } from '../../../lib/acc';
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 import { useT } from '../../../lib/i18n';
 
 const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
@@ -118,11 +114,7 @@ export default function Ledgers() {
           <div className="sub2">{upar && `(${upar})`}</div>
           <div className="lr"><label>{t('accountName')} :</label>
             <input className="lf" ref={ref('name')} autoComplete="off" readOnly={locked} value={picking ? q : f.name}
-<<<<<<< HEAD
               onChange={e => picking ? (setQ(e.target.value), setIdx(0), setWhich('ledger')) : setF({ ...f, name: capFirst(e.target.value) })}
-=======
-              onChange={e => picking ? (setQ(e.target.value), setIdx(0), setWhich('ledger')) : setF({ ...f, name: e.target.value })}
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
               onBlur={() => picking && setWhich(null)} onKeyDown={picking ? nav(pickLedger) : enter('name')} /></div>
           {picking && <div className="hint2">{mode === 'delete' ? t('selectLedgerDelete') : t('selectLedgerAlter')}</div>}
           {T('alias', 'alias', t('aliasName'))}

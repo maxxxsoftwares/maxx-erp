@@ -2,11 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../../lib/supabase';
-<<<<<<< HEAD
 import { useTenant, r3, capFirst } from '../../../../lib/acc';
-=======
-import { useTenant, r3 } from '../../../../lib/acc';
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
 import { useT } from '../../../../lib/i18n';
 import JShell from '../../jshell';
 const PUR = { gold: [['24K', 99.9], ['22K', 91.6], ['18K', 75], ['14K', 58.5]], silver: [['Fine', 99.9], ['Sterling', 92.5], ['80', 80]], other: [] };
@@ -31,11 +27,7 @@ export default function NewTag() {
       <div style={col}>
         <div><label>{t('category')}</label><select value={f.category_id} onChange={set('category_id')}><option value="" />{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
         <div><label>{t('metalType')}</label><select value={f.metal} onChange={e => setF({ ...f, metal: e.target.value, purity: PUR[e.target.value][1]?.[1] ?? '' })}>{['gold', 'silver', 'other'].map(m => <option key={m} value={m}>{t(m)}</option>)}</select></div>
-<<<<<<< HEAD
         <div><label>{t('itemDesc')}</label><input value={f.description} onChange={e => setF({ ...f, description: capFirst(e.target.value) })} /></div></div>
-=======
-        <div><label>{t('itemDesc')}</label><input value={f.description} onChange={set('description')} /></div></div>
->>>>>>> 719fac1943c20a8c6af71aec8b7ab83950280bb4
       <div style={col}>
         <div><label>{t('grossWt')} (g)</label><input required inputMode="decimal" value={f.gross_wt} onChange={set('gross_wt')} /></div>
         <div><label>{t('stoneWt')} (g)</label><input inputMode="decimal" value={f.stone_wt} onChange={set('stone_wt')} /></div>

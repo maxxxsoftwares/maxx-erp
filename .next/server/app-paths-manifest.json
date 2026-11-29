@@ -1,8 +1,5 @@
 {
   "/page": "app/page.js",
-  "/_not-found/page": "app/_not-found/page.js",
-  "/api/settings/mcx-watcher/route": "app/api/settings/mcx-watcher/route.js",
-  "/api/rates/route": "app/api/rates/route.js",
   "/dashboard/page": "app/dashboard/page.js",
   "/books/voucher-payment/page": "app/books/voucher-payment/page.js"
 }

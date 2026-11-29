@@ -1,8 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-
-export const dynamic = 'force-dynamic';
+import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { n2, r3, money, today, canPost } from '../../../lib/acc';
 import { useT } from '../../../lib/i18n';
@@ -11,9 +9,9 @@ import Shell from '../shell';
 export default function VoucherPayment() {
   const { t } = useT();
   const r = useRouter();
-  const searchParams = useSearchParams();
   const rp = useRouter();
-  const urlType = searchParams.get('type') || 'payment';
+  const urlParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+  const urlType = urlParams.get('type') || 'payment';
 
   const [b, setB] = useState(null);
   const [vno, setVno] = useState('Auto');

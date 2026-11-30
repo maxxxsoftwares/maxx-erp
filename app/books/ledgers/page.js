@@ -58,17 +58,25 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
         return setGstErr(`API ${res.status}`);
       }
       const data = await res.json();
-      const legalName = data?.legal_name || data?.tradeName || data?.name || '';
-      const pan = data?.pan || data?.pan_no || '';
-      const addr = data?.principal_place_of_business?.address || data?.address || '';
-      const street = data?.principal_place_of_business?.street || data?.street || '';
-      const city = data?.principal_place_of_business?.city || data?.city || '';
-      const pincode = data?.principal_place_of_business?.pincode || data?.pincode || '';
-      const state = data?.principal_place_of_business?.state || data?.state_name || '';
-      const mobile = data?.mobile || data?.contact_mobile || '';
-      const email = data?.email || data?.contact_email || '';
-      setF({ ...f, name: capFirst(legalName), pan, address: addr, street, city, pincode, state, mobile, email });
-      setMsg(t('gstFetched'));
+      if (!data) return setGstErr(t('gstApiError'));
+
+      const updates = {};
+      if (data?.legal_name || data?.tradeName || data?.name) updates.name = capFirst(data.legal_name || data.tradeName || data.name);
+      if (data?.pan || data?.pan_no) updates.pan = data.pan || data.pan_no;
+      if (data?.principal_place_of_business?.address || data?.address) updates.address = data.principal_place_of_business.address || data.address;
+      if (data?.principal_place_of_business?.street || data?.street) updates.street = data.principal_place_of_business.street || data.street;
+      if (data?.principal_place_of_business?.city || data?.city) updates.city = data.principal_place_of_business.city || data.city;
+      if (data?.principal_place_of_business?.pincode || data?.pincode) updates.pincode = data.principal_place_of_business.pincode || data.pincode;
+      if (data?.principal_place_of_business?.state || data?.state_name) updates.state = data.principal_place_of_business.state || data.state_name;
+      if (data?.mobile || data?.contact_mobile) updates.mobile = data.mobile || data.contact_mobile;
+      if (data?.email || data?.contact_email) updates.email = data.email || data.contact_email;
+
+      if (Object.keys(updates).length > 0) {
+        setF({ ...f, ...updates });
+        setMsg(t('gstFetched'));
+      } else {
+        setGstErr(t('gstNoData'));
+      }
     } catch (e) {
       setGstErr(e.message || t('gstApiError'));
     } finally {
@@ -142,7 +150,7 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
     <div className="ob-row">{['Cr', 'Dr'].map(v => <label key={v} className="rd"><input type="radio" name={key} disabled={picking} checked={f[key + '_t'] === v} onChange={() => setF({ ...f, [key + '_t']: v })} /> {v === 'Cr' ? t('credit') : t('debit')}</label>)}
       <input className="lf ob-a" ref={ref(k)} inputMode="decimal" disabled={picking} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} /><span className="ob-u">{unit}</span></div></div>);
   return (<div className="tg">
-    <div className="tgt"><span>{title}</span><b>{b.tenant?.name}</b><span>Esc {t('back')}</span></div>
+    <div className="tgt"><span>{title}</span></div>
     <div className="tgb">
       <div className="lc">
         <div>

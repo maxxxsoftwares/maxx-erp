@@ -13,7 +13,7 @@ export default function Shell({ title, company = '', children }) {
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
   }, []);
   return (<div className="tbg">
-    <div className="ttop"><b>{t('app')}</b><span>{company}</span><button className="ghost" onClick={toggle}>{t('lang')}</button></div>
+    <div className="ttop"><b>{t('app')}</b><button className="ghost" onClick={toggle}>{t('lang')}</button></div>
     <div className="tl">
       <div className="twin"><div className="thead">{title}</div><div className="tbody">{children}</div></div>
     </div></div>);

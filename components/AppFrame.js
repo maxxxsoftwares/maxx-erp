@@ -123,7 +123,7 @@ export default function AppFrame({ children }) {
   return (<div className="frame">
     <div className="ftop"><div className="fbar">
       <button className="burger ghost" aria-label="Menu" onClick={() => setOpen(!open)}>☰</button>
-      <b className="fname">{tn?.name || t('app')}</b>
+      <b className="fname">{t('app')}</b>
       <div className="wel">{me && <><span className="av">{me.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()}</span><span className="wt">{t('welcome')}, <b>{me}</b>{role && <span className="role"> · {t('role_' + role)}</span>}</span></>}</div>
       {many && <button className="ghost" onClick={() => r.push('/companies')}>{t('companies')}</button>}
       <div style={{ position: 'relative' }}>

@@ -58,18 +58,26 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
         return setGstErr(`API ${res.status}`);
       }
       const data = await res.json();
-      if (!data) return setGstErr(t('gstApiError'));
+      console.log('GST API raw response:', data); // debug
+
+      // Response is wrapped: { data: { gstin, legal_name, place_of_business_principal: { address: {...} } } }
+      const payload = data?.data ?? data;
+
+      if (!payload || Object.keys(payload).length === 0) return setGstErr(t('gstNoData'));
+
+      const principal = payload.place_of_business_principal ?? {};
+      const addr = principal.address ?? {};
 
       const updates = {};
-      if (data?.legal_name || data?.tradeName || data?.name) updates.name = capFirst(data.legal_name || data.tradeName || data.name);
-      if (data?.pan || data?.pan_no) updates.pan = data.pan || data.pan_no;
-      if (data?.principal_place_of_business?.address || data?.address) updates.address = data.principal_place_of_business.address || data.address;
-      if (data?.principal_place_of_business?.street || data?.street) updates.street = data.principal_place_of_business.street || data.street;
-      if (data?.principal_place_of_business?.city || data?.city) updates.city = data.principal_place_of_business.city || data.city;
-      if (data?.principal_place_of_business?.pincode || data?.pincode) updates.pincode = data.principal_place_of_business.pincode || data.pincode;
-      if (data?.principal_place_of_business?.state || data?.state_name) updates.state = data.principal_place_of_business.state || data.state_name;
-      if (data?.mobile || data?.contact_mobile) updates.mobile = data.mobile || data.contact_mobile;
-      if (data?.email || data?.contact_email) updates.email = data.email || data.contact_email;
+      if (payload.legal_name || payload.trade_name || payload.name)
+        updates.name = capFirst(payload.legal_name || payload.trade_name || payload.name);
+      if (payload.gstin) updates.gstin = payload.gstin;
+      if (addr.building_name || addr.street || addr.location || addr.door_num)
+        updates.address = [addr.building_name, addr.door_num, addr.street, addr.location].filter(Boolean).join(', ');
+      if (addr.street) updates.street = addr.street;
+      if (addr.city) updates.city = addr.city;
+      if (addr.pin_code) updates.pincode = addr.pin_code;
+      if (addr.state) updates.state = addr.state;
 
       if (Object.keys(updates).length > 0) {
         setF({ ...f, ...updates });

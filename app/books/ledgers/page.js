@@ -60,30 +60,37 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
       const data = await res.json();
       console.log('GST API raw response:', data); // debug
 
-      // Response is wrapped: { data: { gstin, legal_name, place_of_business_principal: { address: {...} } } }
-      const payload = data?.data ?? data;
+      // Try multiple response structures: { data: {...} }, { gstin_details: {...} }, or direct
+      const payload = data?.data ?? data?.gstin_details ?? data?.gstinVerification ?? data ?? {};
 
-      if (!payload || Object.keys(payload).length === 0) return setGstErr(t('gstNoData'));
+      if (!payload || Object.keys(payload).length === 0) {
+        console.log('GST API empty payload:', data);
+        return setGstErr(t('gstNoData') + ' (empty response)');
+      }
 
-      const principal = payload.place_of_business_principal ?? {};
+      // Find GSTIN anywhere in payload
+      const gstinFound = payload.gstin || payload.GSTIN || payload.gstin_no || '';
+
+      const principal = payload.place_of_business_principal ?? payload.principal_place_of_business ?? {};
       const addr = principal.address ?? {};
 
       const updates = {};
-      if (payload.legal_name || payload.trade_name || payload.name)
-        updates.name = capFirst(payload.legal_name || payload.trade_name || payload.name);
-      if (payload.gstin) updates.gstin = payload.gstin;
+      if (payload.legal_name || payload.trade_name || payload.name || payload.legalName || payload.tradeName)
+        updates.name = capFirst(payload.legal_name || payload.trade_name || payload.name || payload.legalName || payload.tradeName);
+      if (gstinFound) updates.gstin = gstinFound;
       if (addr.building_name || addr.street || addr.location || addr.door_num)
         updates.address = [addr.building_name, addr.door_num, addr.street, addr.location].filter(Boolean).join(', ');
       if (addr.street) updates.street = addr.street;
       if (addr.city) updates.city = addr.city;
-      if (addr.pin_code) updates.pincode = addr.pin_code;
+      if (addr.pin_code || addr.pincode || addr.pincode) updates.pincode = addr.pin_code || addr.pincode;
       if (addr.state) updates.state = addr.state;
 
       if (Object.keys(updates).length > 0) {
         setF({ ...f, ...updates });
         setMsg(t('gstFetched'));
       } else {
-        setGstErr(t('gstNoData'));
+        console.log('GST API payload with no usable fields:', payload);
+        return setGstErr(t('gstNoData') + ' (no matching fields)');
       }
     } catch (e) {
       setGstErr(e.message || t('gstApiError'));

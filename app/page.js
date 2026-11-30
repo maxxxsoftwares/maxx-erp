@@ -22,7 +22,6 @@ export default function Login() {
   const [err, setErr] = useState(''); const [ok, setOk] = useState(''); const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false); const [slide, setSlide] = useState(0);
   const [logoUrl, setLogoUrl] = useState(null);                    // null => show blue Art
-  const [welcomeImg, setWelcomeImg] = useState('');                // company welcome banner
   useEffect(() => { try { const s = JSON.parse(localStorage.getItem('maxxLogin') || 'null'); if (s) setF(x => ({ ...x, code: s.code || '', mobile: s.mobile || '' })); } catch {} }, []);
   useEffect(() => {
     // Detect whether a company logo exists. /api/logo downloads it from the
@@ -35,10 +34,6 @@ export default function Login() {
       } catch {}
     })();
     return () => { cancelled = true; };
-  }, []);
-  // Fetch company welcome image (was on dashboard, now shown on login page)
-  useEffect(() => {
-    supabase.from('company_profile').select('welcome_image_url').maybeSingle().then(({ data }) => setWelcomeImg(data?.welcome_image_url || ''));
   }, []);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -88,7 +83,6 @@ export default function Login() {
         <Art />
       )}
       <div className="sg-dots">{[0, 1, 2, 3].map(i => <button key={i} type="button" aria-label={`${i + 1} / 4`} className={i === slide ? 'on' : ''} onClick={() => setSlide(i)} />)}</div>
-      {welcomeImg && <img src={welcomeImg} alt="Welcome" className="sg-welcome-banner" />}
     </div>
     <div className="sg-sheet"><div className="sg-in-wrap">
       {step === 'login' && <form onSubmit={login}>

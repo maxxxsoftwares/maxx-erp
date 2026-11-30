@@ -16,7 +16,9 @@ export default function Ledgers() {
   const mode = ['alter', 'delete'].includes(h) ? h : 'create';
   const [groups, setGroups] = useState([]); const [ledgers, setLedgers] = useState([]); const [f, setF] = useState(blank); const [sel, setSel] = useState(null);
   const [which, setWhich] = useState(null); const [q, setQ] = useState(''); const [idx, setIdx] = useState(0);
-  const [err, setErr] = useState(''); const [msg, setMsg] = useState(''); const refs = useRef({}); const act = useRef({});
+  const [err, setErr] = useState(''); const [msg, setMsg] = useState(''); const [gstLoading, setGstLoading] = useState(false); const [gstErr, setGstErr] = useState(''); const refs = useRef({}); const act = useRef({});
+const GST_API_KEY = '1bb41d7644msh0135e45b7cf7767p110666jsnec28bf64a1d7';
+const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.com';
 
   const load = async () => {
     const g = await supabase.from('account_groups').select('*').order('name'); setGroups(g.data || []);
@@ -36,6 +38,43 @@ export default function Ledgers() {
   const next = k => { const n = ORDER[ORDER.indexOf(k) + 1]; n ? refs.current[n]?.focus() : save(); };
   const enter = k => e => { if (e.key === 'Enter') { e.preventDefault(); next(k); } };
   const set = key => e => setF({ ...f, [key]: e.target.value });
+
+  async function fetchGstDetails() {
+    const gstno = (f.gstin || '').trim();
+    if (!gstno) return setGstErr(t('enterGstin'));
+    if (!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(gstno)) return setGstErr(t('badGstin'));
+    setGstLoading(true); setGstErr('');
+    try {
+      const res = await fetch(`https://${GST_API_HOST}/v1/gstin/${gstno}/details`, {
+        method: 'GET',
+        headers: {
+          'x-rapidapi-key': GST_API_KEY,
+          'x-rapidapi-host': GST_API_HOST,
+        },
+      });
+      if (!res.ok) {
+        if (res.status === 404) return setGstErr(t('gstNotFound'));
+        if (res.status === 401 || res.status === 403) return setGstErr(t('gstApiError'));
+        return setGstErr(`API ${res.status}`);
+      }
+      const data = await res.json();
+      const legalName = data?.legal_name || data?.tradeName || data?.name || '';
+      const pan = data?.pan || data?.pan_no || '';
+      const addr = data?.principal_place_of_business?.address || data?.address || '';
+      const street = data?.principal_place_of_business?.street || data?.street || '';
+      const city = data?.principal_place_of_business?.city || data?.city || '';
+      const pincode = data?.principal_place_of_business?.pincode || data?.pincode || '';
+      const state = data?.principal_place_of_business?.state || data?.state_name || '';
+      const mobile = data?.mobile || data?.contact_mobile || '';
+      const email = data?.email || data?.contact_email || '';
+      setF({ ...f, name: capFirst(legalName), pan, address: addr, street, city, pincode, state, mobile, email });
+      setMsg(t('gstFetched'));
+    } catch (e) {
+      setGstErr(e.message || t('gstApiError'));
+    } finally {
+      setGstLoading(false);
+    }
+  }
 
   function loadForEdit(l) {
     const amt = (v, ty) => +v > 0 ? [String(v), ty] : ['', ''];
@@ -100,8 +139,8 @@ export default function Ledgers() {
   const T = (k, key, label, extra = {}) => (<div className="lr"><label>{label} :</label>
     <input className="lf" ref={ref(k)} autoComplete="off" disabled={picking && k !== 'name'} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} {...extra} /></div>);
   const bal = (k, key, label, unit) => (<div className="ob-r"><span className="ob-l">{label} :</span>
-    {['Cr', 'Dr'].map(v => <label key={v} className="rd"><input type="radio" name={key} disabled={picking} checked={f[key + '_t'] === v} onChange={() => setF({ ...f, [key + '_t']: v })} /> {v === 'Cr' ? t('credit') : t('debit')}</label>)}
-    <input className="lf ob-a" ref={ref(k)} inputMode="decimal" disabled={picking} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} /><span className="ob-u">{unit}</span></div>);
+    <div className="ob-row">{['Cr', 'Dr'].map(v => <label key={v} className="rd"><input type="radio" name={key} disabled={picking} checked={f[key + '_t'] === v} onChange={() => setF({ ...f, [key + '_t']: v })} /> {v === 'Cr' ? t('credit') : t('debit')}</label>)}
+      <input className="lf ob-a" ref={ref(k)} inputMode="decimal" disabled={picking} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} /><span className="ob-u">{unit}</span></div></div>);
   return (<div className="tg">
     <div className="tgt"><span>{title}</span><b>{b.tenant?.name}</b><span>Esc {t('back')}</span></div>
     <div className="tgb">
@@ -118,7 +157,15 @@ export default function Ledgers() {
               onBlur={() => picking && setWhich(null)} onKeyDown={picking ? nav(pickLedger) : enter('name')} /></div>
           {picking && <div className="hint2">{mode === 'delete' ? t('selectLedgerDelete') : t('selectLedgerAlter')}</div>}
           {T('alias', 'alias', t('aliasName'))}
-          {T('gstin', 'gstin', 'GSTIN', { maxLength: 15, onChange: e => setF({ ...f, gstin: e.target.value.toUpperCase() }) })}
+          <div className="lr"><label>GSTIN :</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input className="lf" ref={ref('gstin')} autoComplete="off" disabled={picking} value={f.gstin} onChange={e => setF({ ...f, gstin: e.target.value.toUpperCase() })} maxLength={15} onKeyDown={enter('gstin')} />
+              <button className="rbtn" disabled={picking || gstLoading} onClick={fetchGstDetails} style={{ padding: '0 10px', fontSize: 12, borderRadius: 4, whiteSpace: 'nowrap' }}>
+                {gstLoading ? 'Fetching…' : t('fetchGst')}
+              </button>
+            </div>
+            {gstErr && <div className="err" style={{ fontSize: 12, marginTop: 2 }}>{gstErr}</div>}
+          </div>
           <div className="lr"><label>{t('regType')} :</label>
             <select className="lf" ref={ref('reg')} disabled={picking} value={f.reg_type} onChange={set('reg_type')} onKeyDown={enter('reg')}>{REG.map(x => <option key={x} value={x}>{t('reg_' + x)}</option>)}</select></div>
           {T('pan', 'pan', 'PAN', { maxLength: 10, onChange: e => setF({ ...f, pan: e.target.value.toUpperCase() }) })}
@@ -126,7 +173,7 @@ export default function Ledgers() {
           {T('address', 'address', t('address'))}{T('street', 'street', t('street'))}{T('city', 'city', t('city'))}{T('pincode', 'pincode', t('pincode'), { inputMode: 'numeric', maxLength: 6 })}
           {T('state', 'state', t('state'), { list: 'states' })}<datalist id="states">{STATES.map(x => <option key={x} value={x} />)}</datalist>
           {T('country', 'country', t('country'))}
-          {T('mobile', 'mobile', t('mobileNo'), { inputMode: 'numeric', maxLength: 10 })}{T('email', 'email', t('email'), { type: 'email' })}
+          {T('mobile', 'mobile', t('mobileNo'), { inputMode: 'numeric', maxLength: 10, onChange: e => setF({ ...f, mobile: e.target.value.replace(/\D/g, '') }) })}{T('email', 'email', t('email'), { type: 'email' })}
           {T('credit', 'credit_days', t('creditPeriod'), { inputMode: 'numeric' })}
         </div>
         <div>

@@ -15,7 +15,7 @@ function Cell({ title, r, dir }) {
 
 function RateCell({ label, rate, color = '#1e293b' }) {
   return (
-    <div className="rcell" style={{ flex: '0 0 auto', minWidth: 90, borderLeft: '1px solid #e2e8f0', padding: '0 8px' }}>
+    <div className="rcell rate-cell" style={{ flex: '0 0 auto', minWidth: 90, borderLeft: '1px solid #e2e8f0', padding: '0 8px' }}>
       <div className="rt" style={{ fontSize: 10, color: '#64748b', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{label}</div>
       <div className="rv" style={{ fontSize: 13, fontWeight: 700, color, whiteSpace: 'nowrap' }}>{rate ? '₹ ' + inr(rate) : '₹ --'}</div>
     </div>
@@ -125,7 +125,7 @@ export default function RateStrip() {
   return (
     <div className="rbar" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {/* Row 1: Live MCX Prices */}
-      <div className="rbar" style={{ flexWrap: 'nowrap', gap: 8, background: '#f8fafc', borderRadius: 8, padding: '8px 12px' }}>
+      <div className="rbar rates-row-1" style={{ flexWrap: 'wrap', gap: 8, background: '#f8fafc', borderRadius: 8, padding: '8px 12px' }}>
         <div className="rcell" style={{ flex: '0 0 auto' }} title={d?.error || ''}>
           <b style={{ color: d ? (live ? '#059669' : d.status === 'stale' ? '#b45309' : '#dc2626') : '#64748b', fontSize: 13 }}>
             ⚡ {!d ? t('connecting') : live ? t('mcxLive') : d.status === 'stale' ? t('mcxStale') : t('offline')}
@@ -147,7 +147,7 @@ export default function RateStrip() {
 
       {/* Row 2: Computed Selling Rates */}
       {computedRates['24K'] && (
-        <div className="rbar" style={{ flexWrap: 'nowrap', gap: 0, background: '#f0fdf4', borderRadius: 8, padding: '6px 8px', border: '1px solid #bbf7d0' }}>
+        <div className="rbar rates-row-2" style={{ flexWrap: 'wrap', gap: 4, background: '#f0fdf4', borderRadius: 8, padding: '6px 8px', border: '1px solid #bbf7d0' }}>
           <RateCell label={t('gold24k')} rate={computedRates['24K']} color="#166534" />
           <RateCell label={t('gold22k')} rate={computedRates['22K']} color="#166534" />
           <RateCell label={t('gold20k')} rate={computedRates['20K']} color="#166534" />

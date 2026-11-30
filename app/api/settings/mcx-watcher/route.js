@@ -32,6 +32,7 @@ export async function GET(req) {
   const settings = data || {
     tenant_id: check.profile.tenant_id,
     live_feed_enabled: false,
+    fetch_interval_sec: 30,
     push_interval_sec: 60,
     swing_limit: 200,
     auto_broadcast: true,
@@ -56,6 +57,7 @@ export async function PUT(req) {
     const body = await req.json();
     const {
       live_feed_enabled,
+      fetch_interval_sec,
       push_interval_sec,
       swing_limit,
       auto_broadcast,
@@ -69,6 +71,7 @@ export async function PUT(req) {
       .upsert({
         tenant_id: check.profile.tenant_id,
         live_feed_enabled: live_feed_enabled ?? false,
+        fetch_interval_sec: fetch_interval_sec ?? 30,
         push_interval_sec: push_interval_sec ?? 60,
         swing_limit: swing_limit ?? 200,
         auto_broadcast: auto_broadcast ?? true,

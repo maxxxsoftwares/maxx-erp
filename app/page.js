@@ -21,7 +21,25 @@ export default function Login() {
   const [f, setF] = useState({ code: '', mobile: '', password: '', otp: '', pw1: '', pw2: '' });
   const [err, setErr] = useState(''); const [ok, setOk] = useState(''); const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false); const [slide, setSlide] = useState(0);
+  const [logoUrl, setLogoUrl] = useState(null);                    // null => show blue Art
+  const [welcomeImg, setWelcomeImg] = useState('');                // company welcome banner
   useEffect(() => { try { const s = JSON.parse(localStorage.getItem('maxxLogin') || 'null'); if (s) setF(x => ({ ...x, code: s.code || '', mobile: s.mobile || '' })); } catch {} }, []);
+  useEffect(() => {
+    // Detect whether a company logo exists. /api/logo downloads it from the
+    // remote server (LOGO_DOWNLOAD_URL) and saves it locally if missing.
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/logo', { cache: 'no-store' });
+        if (res.ok && !cancelled) setLogoUrl('/api/logo');
+      } catch {}
+    })();
+    return () => { cancelled = true; };
+  }, []);
+  // Fetch company welcome image (was on dashboard, now shown on login page)
+  useEffect(() => {
+    supabase.from('company_profile').select('welcome_image_url').maybeSingle().then(({ data }) => setWelcomeImg(data?.welcome_image_url || ''));
+  }, []);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const id = setInterval(() => setSlide(s => (s + 1) % 4), 4200); return () => clearInterval(id);
@@ -64,8 +82,13 @@ export default function Login() {
       <button className="sg-lang" onClick={toggle}>{t('lang')}</button>
       <div className="sg-brand"><span className="sg-logo"><img src="/logo.png" alt="" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = '/icon-192.png'; }} /></span><b>Maxx ERP</b></div>
       <p className="sg-tag" key={slide}>{t('slide' + (slide + 1))}</p>
-      <Art />
+      {logoUrl ? (
+        <img src="/logo.png" alt="Company logo" className="sg-login-logo" />
+      ) : (
+        <Art />
+      )}
       <div className="sg-dots">{[0, 1, 2, 3].map(i => <button key={i} type="button" aria-label={`${i + 1} / 4`} className={i === slide ? 'on' : ''} onClick={() => setSlide(i)} />)}</div>
+      {welcomeImg && <img src={welcomeImg} alt="Welcome" className="sg-welcome-banner" />}
     </div>
     <div className="sg-sheet"><div className="sg-in-wrap">
       {step === 'login' && <form onSubmit={login}>

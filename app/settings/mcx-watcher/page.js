@@ -7,6 +7,7 @@ export default function McxWatcherSettings() {
   const { t } = useT();
   const [f, setF] = useState({
     live_feed_enabled: false,
+    fetch_interval_sec: 30,
     push_interval_sec: 60,
     swing_limit: 200,
     auto_broadcast: true,
@@ -237,6 +238,10 @@ export default function McxWatcherSettings() {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+          <label>
+            <span className="muted" style={{ fontSize: 12 }}>{t('fetchIntervalLabel')}</span>
+            <input type="number" min="10" max="3600" value={f.fetch_interval_sec} onChange={setVal('fetch_interval_sec')} disabled={busy} className="sg-in" style={{ width: '100%', marginTop: 4 }} />
+          </label>
           <label>
             <span className="muted" style={{ fontSize: 12 }}>{t('pushIntervalLabel')}</span>
             <input type="number" min="10" max="3600" value={f.push_interval_sec} onChange={setVal('push_interval_sec')} disabled={busy} className="sg-in" style={{ width: '100%', marginTop: 4 }} />

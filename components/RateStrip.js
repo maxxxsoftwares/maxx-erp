@@ -26,7 +26,8 @@ export default function RateStrip() {
   const { t } = useT(); const [d, setD] = useState(null); const prev = useRef({}), dir = useRef({});
   const [role, setRole] = useState('');
   const [pushing, setPushing] = useState(false);
-  const [settings, setSettings] = useState({ gold_badla: 0, silver_badla: 0 });
+  const [settings, setSettings] = useState({ gold_badla: 0, silver_badla: 0, fetch_interval_sec: 30 });
+  const [fetchIntervalMs, setFetchIntervalMs] = useState(30000);
   const [computedRates, setComputedRates] = useState({});
 
   useEffect(() => {
@@ -47,7 +48,10 @@ export default function RateStrip() {
         const res = await fetch('/api/settings/mcx-watcher', { headers: { Authorization: 'Bearer ' + (session?.access_token || '') } });
         if (res.ok) {
           const j = await res.json();
-          if (j.settings && on) setSettings({ gold_badla: j.settings.gold_badla || 0, silver_badla: j.settings.silver_badla || 0 });
+          if (j.settings && on) {
+            setSettings({ gold_badla: j.settings.gold_badla || 0, silver_badla: j.settings.silver_badla || 0 });
+            setFetchIntervalMs((j.settings.fetch_interval_sec || 30) * 1000);
+          }
         }
       } catch {}
     };
@@ -67,10 +71,10 @@ export default function RateStrip() {
       } catch {}
       ['gold', 'silver'].forEach(k => { const r = out[k]; if (!r) return; const p = prev.current[k]; if (p !== undefined && r.ltp !== p) dir.current[k] = r.ltp > p ? 1 : -1; prev.current[k] = r.ltp; });
       if (out.gold || out.silver) { try { localStorage.setItem('liveRates', JSON.stringify({ gold: out.gold?.ltp, silver: out.silver?.ltp })); } catch {} }
-      if (on) { setD({ ...out, dir: { ...dir.current } }); timer = setTimeout(tick, 5000); }
+      if (on) { setD({ ...out, dir: { ...dir.current } }); timer = setTimeout(tick, fetchIntervalMs); }
     };
     tick(); return () => { on = false; clearTimeout(timer); };
-  }, []);
+  }, [fetchIntervalMs]);
 
   // Compute rates when live data or settings change
   useEffect(() => {

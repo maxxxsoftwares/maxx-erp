@@ -1,8 +1,10 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
+  "/api/logo/route": "app/api/logo/route.js",
   "/page": "app/page.js",
   "/api/settings/mcx-watcher/route": "app/api/settings/mcx-watcher/route.js",
   "/api/rates/route": "app/api/rates/route.js",
-  "/api/logo/route": "app/api/logo/route.js",
-  "/dashboard/page": "app/dashboard/page.js"
+  "/books/balance-sheet/page": "app/books/balance-sheet/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
+  "/support/page": "app/support/page.js"
 }

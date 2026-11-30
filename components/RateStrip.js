@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { useT } from '../lib/i18n';
 const inr = v => Number(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
@@ -22,13 +23,64 @@ function RateCell({ label, rate, color = '#1e293b' }) {
   );
 }
 
+// Big dashboard card matching the mobile MCX price layout
+function McxCard({ title, r, accent, changeColor }) {
+  const { t } = useT();
+  const diff = r && r.close > 0 ? r.ltp - r.close : 0, pct = r && r.close > 0 ? diff / r.close * 100 : 0, sg = diff > 0 ? '+' : '';
+  const col = changeColor || (diff > 0 ? '#059669' : diff < 0 ? '#dc2626' : '#64748b');
+  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return (
+    <div style={{
+      background: '#0f172a', borderRadius: 10, padding: 14, color: '#fff',
+      borderLeft: `4px solid ${accent}`, minHeight: 210, display: 'flex', flexDirection: 'column', justifyContent: 'space-between'
+    }}>
+      <div>
+        <div style={{ fontSize: 17, fontWeight: 700 }}>{title} {today}</div>
+        <div style={{ fontSize: 30, fontWeight: 800, marginTop: 8 }}>{r ? '₹ ' + inr(r.ltp) : '₹ --,--'}</div>
+        {r && <div style={{ fontSize: 14, marginTop: 8, color: col }}>{sg + diff.toFixed(1) + ' (' + sg + pct.toFixed(2) + '%)'}</div>}
+      </div>
+      {r && <div style={{ display: 'flex', gap: 24, fontSize: 12.5, color: '#94a3b8', marginTop: 10 }}>
+        <div><span style={{ color: '#e2e8f0' }}>O:</span> {inr(r.open)}</div>
+        <div><span style={{ color: '#e2e8f0' }}>H:</span> {inr(r.high)}</div>
+        <div><span style={{ color: '#e2e8f0' }}>L:</span> {inr(r.low)}</div>
+      </div>}
+    </div>
+  );
+}
+
+// Push button card of the same size, placed alongside Silver
+function PushButtonCard({ onPush, pushing }) {
+  const { t } = useT();
+  return (
+    <div style={{
+      background: '#0f172a', borderRadius: 10, padding: 14, minHeight: 210,
+      display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', color: '#fff',
+      borderLeft: '4px solid #16a34a'
+    }}>
+      <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 10 }}>Push to All</div>
+      <button onClick={onPush} disabled={pushing} style={{
+        padding: '10px 22px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: 6, fontSize: 14, fontWeight: 600, cursor: pushing ? 'not-allowed' : 'pointer', opacity: pushing ? 0.7 : 1, whiteSpace: 'nowrap'
+      }}>
+        {pushing ? t('pushing') : t('pushToAllPOS')}
+      </button>
+    </div>
+  );
+}
+
 export default function RateStrip() {
-  const { t } = useT(); const [d, setD] = useState(null); const prev = useRef({}), dir = useRef({});
+  const { t } = useT(); const path = usePathname(); const [d, setD] = useState(null); const prev = useRef({}), dir = useRef({});
   const [role, setRole] = useState('');
   const [pushing, setPushing] = useState(false);
   const [settings, setSettings] = useState({ gold_badla: 0, silver_badla: 0, fetch_interval_sec: 30 });
   const [fetchIntervalMs, setFetchIntervalMs] = useState(30000);
   const [computedRates, setComputedRates] = useState({});
+  const [mob, setMob] = useState(typeof window !== 'undefined' && window.innerWidth < 900);
+
+  useEffect(() => {
+    const onResize = () => setMob(window.innerWidth < 900);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -39,7 +91,6 @@ export default function RateStrip() {
     });
   }, []);
 
-  // Fetch watcher settings for badla
   useEffect(() => {
     let on = true;
     const fetchSettings = async () => {
@@ -76,7 +127,6 @@ export default function RateStrip() {
     tick(); return () => { on = false; clearTimeout(timer); };
   }, [fetchIntervalMs]);
 
-  // Compute rates when live data or settings change
   useEffect(() => {
     if (!d?.gold?.ltp) { setComputedRates({}); return; }
     const g = d.gold.ltp;
@@ -95,7 +145,6 @@ export default function RateStrip() {
     };
     if (s > 0) {
       const effSilver1kg = s + silverBadla;
-      // Silver: round UP to nearest ₹1 per gram
       rates['Silver 999'] = Math.ceil(effSilver1kg / 1000);
     }
     setComputedRates(rates);
@@ -121,6 +170,19 @@ export default function RateStrip() {
       setPushing(false);
     }
   };
+
+  // Mobile dashboard view: big Gold card, big Silver card, same-size push button beside Silver
+  if (mob && path === '/dashboard') {
+    const goldChg = d?.gold ? (d.gold.ltp > (prev.current.gold ?? d.gold.ltp) ? '#059669' : d.gold.ltp < (prev.current.gold ?? d.gold.ltp) ? '#dc2626' : '#64748b') : '#64748b';
+    const silverChg = d?.silver ? (d.silver.ltp > (prev.current.silver ?? d.silver.ltp) ? '#059669' : d.silver.ltp < (prev.current.silver ?? d.silver.ltp) ? '#dc2626' : '#64748b') : '#64748b';
+    return (
+      <div className="rbar" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+        <McxCard title={`${t('gold').toUpperCase()} (10g) 995`} r={d?.gold} accent="#dc2626" changeColor={goldChg} />
+        <McxCard title={`${t('silver').toUpperCase()} (1kg)`} r={d?.silver} accent="#059669" changeColor={silverChg} />
+        <PushButtonCard onPush={pushToAll} pushing={pushing} />
+      </div>
+    );
+  }
 
   return (
     <div className="rbar" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

@@ -78,11 +78,31 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
       if (payload.legal_name || payload.trade_name || payload.name || payload.legalName || payload.tradeName)
         updates.name = capFirst(payload.legal_name || payload.trade_name || payload.name || payload.legalName || payload.tradeName);
       if (gstinFound) updates.gstin = gstinFound;
+      // Extract PAN from GSTIN (characters 3-12)
+      if (!updates.pan && gstinFound && gstinFound.length >= 12) {
+        updates.pan = gstinFound.substring(2, 12);
+      }
       if (addr.building_name || addr.street || addr.location || addr.door_num)
         updates.address = [addr.building_name, addr.door_num, addr.street, addr.location].filter(Boolean).join(', ');
       if (addr.street) updates.street = addr.street;
+
+      // City: try every possible field the GST API may return it under
       if (addr.city) updates.city = addr.city;
-      if (addr.pin_code || addr.pincode || addr.pincode) updates.pincode = addr.pin_code || addr.pincode;
+      else if (addr.locality) updates.city = addr.locality;
+      else if (addr.district) updates.city = addr.district;
+      else if (addr.city_name) updates.city = addr.city_name;
+      else if (addr.town) updates.city = addr.town;
+      else if (addr.location) updates.city = addr.location;
+      else if (payload.city) updates.city = payload.city;
+      // Last resort: pull the city token out of the assembled address string
+      else if (updates.address) {
+        const parts = updates.address.split(',').map(s => s.trim()).filter(Boolean);
+        if (parts.length > 1) updates.city = parts[parts.length - 1];
+        else updates.city = updates.address;
+      }
+
+      if (addr.pin_code || addr.pincode || addr.zip || addr.zipcode)
+        updates.pincode = addr.pin_code || addr.pincode || addr.zip || addr.zipcode;
       if (addr.state) updates.state = addr.state;
 
       if (Object.keys(updates).length > 0) {
@@ -161,9 +181,9 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
   const title = mode === 'alter' ? t('ledgerAlteration') : mode === 'delete' ? t('ledgerDeletion') : t('ledgerCreation');
   const T = (k, key, label, extra = {}) => (<div className="lr"><label>{label} :</label>
     <input className="lf" ref={ref(k)} autoComplete="off" disabled={picking && k !== 'name'} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} {...extra} /></div>);
-  const bal = (k, key, label, unit) => (<div className="ob-r"><span className="ob-l">{label} :</span>
-    <div className="ob-row">{['Cr', 'Dr'].map(v => <label key={v} className="rd"><input type="radio" name={key} disabled={picking} checked={f[key + '_t'] === v} onChange={() => setF({ ...f, [key + '_t']: v })} /> {v === 'Cr' ? t('credit') : t('debit')}</label>)}
-      <input className="lf ob-a" ref={ref(k)} inputMode="decimal" disabled={picking} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} /><span className="ob-u">{unit}</span></div></div>);
+  const bal = (k, key, label, unit) => (<div className="ob-r" style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}><span className="ob-l" style={{ whiteSpace: 'nowrap' }}>{label} ({unit}) :</span>
+    <div className="ob-row" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>{['Cr', 'Dr'].map(v => <label key={v} className="rd" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><input type="radio" name={key} disabled={picking} checked={f[key + '_t'] === v} onChange={() => setF({ ...f, [key + '_t']: v })} /> {v === 'Cr' ? 'Cr.' : 'Dr.'}</label>)}
+      <input className="lf ob-a" ref={ref(k)} inputMode="decimal" disabled={picking} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} style={{ width: 120 }} /></div></div>);
   return (<div className="tg">
     <div className="tgt"><span>{title}</span></div>
     <div className="tgb">
@@ -176,7 +196,7 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
           <div className="sub2">{upar && `(${upar})`}</div>
           <div className="lr"><label>{t('accountName')} :</label>
             <input className="lf" ref={ref('name')} autoComplete="off" readOnly={locked} value={picking ? q : f.name}
-              onChange={e => picking ? (setQ(e.target.value), setIdx(0), setWhich('ledger')) : setF({ ...f, name: capFirst(e.target.value) })}
+              onChange={e => picking ? (setQ(e.target.value), setIdx(0), setWhich('ledger')) : setF({ ...f, name: capFirst(e.target.value), alias: f.alias || capFirst(e.target.value) })}
               onBlur={() => picking && setWhich(null)} onKeyDown={picking ? nav(pickLedger) : enter('name')} /></div>
           {picking && <div className="hint2">{mode === 'delete' ? t('selectLedgerDelete') : t('selectLedgerAlter')}</div>}
           {T('alias', 'alias', t('aliasName'))}

@@ -33,7 +33,7 @@ function Calc({ onClose }) {
 
 export default function AppFrame({ children }) {
   const { t, toggle } = useT(); const r = useRouter(); const path = usePathname();
-  const [tn, setTn] = useState(null); const [many, setMany] = useState(false); const [open, setOpen] = useState(false);
+  const [tn, setTn] = useState(null); const [many, setMany] = useState(false); const [open, setOpen] = useState(false); const [mob, setMob] = useState(typeof window !== 'undefined' && window.innerWidth < 900);
   const [openG, setOpenG] = useState({}); const [me, setMe] = useState(''); const [role, setRole] = useState(''); const [calc, setCalc] = useState(false); const [fly, setFly] = useState(null); const [menu, setMenu] = useState(false); const [unread, setUnread] = useState(0); const timer = useRef();
   const st = tn?.setup_type, groups = st ? menuFor(st, role) : [];
   useEffect(() => { (async () => {
@@ -49,6 +49,7 @@ export default function AppFrame({ children }) {
     poll(); const i = setInterval(poll, 8000); return () => { on = false; clearInterval(i); };
   }, [role]);
   useEffect(() => { setOpen(false); setFly(null); }, [path]);
+  useEffect(() => { const onResize = () => setMob(window.innerWidth < 900); window.addEventListener('resize', onResize); return () => window.removeEventListener('resize', onResize); }, []);
   // Menu starts fully collapsed on the desktop; on any other page only the group holding that page opens
   useEffect(() => {
     if (!st) return;

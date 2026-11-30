@@ -88,7 +88,7 @@ export default function Groups() {
   const upar = parent ? (parent.parent_id ? byId[parent.parent_id]?.name : t('primary')) : '';
   const title = mode === 'alter' ? t('groupAlteration') : mode === 'delete' ? t('groupDeletion') : t('groupCreation');
   return (<div className="tg">
-    <div className="tgt"><span>{title}</span><b>{b.tenant?.name}</b><span>Ctrl + M</span></div>
+    <div className="tgt"><span>{title}</span></div>
     <div className="tgb">
       <div className="tgl">
         <div className="fr"><label>{t('nameLabel')}</label><span>:</span>

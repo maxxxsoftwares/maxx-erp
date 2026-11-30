@@ -172,14 +172,53 @@ export default function RateStrip() {
   };
 
   // Mobile dashboard view: big Gold card, big Silver card, same-size push button beside Silver
-  if (mob && path === '/dashboard') {
-    const goldChg = d?.gold ? (d.gold.ltp > (prev.current.gold ?? d.gold.ltp) ? '#059669' : d.gold.ltp < (prev.current.gold ?? d.gold.ltp) ? '#dc2626' : '#64748b') : '#64748b';
-    const silverChg = d?.silver ? (d.silver.ltp > (prev.current.silver ?? d.silver.ltp) ? '#059669' : d.silver.ltp < (prev.current.silver ?? d.silver.ltp) ? '#dc2626' : '#64748b') : '#64748b';
+  if (mob) {
+    const live = d?.status === 'live';
+    const statusCol = live ? '#059669' : d?.status === 'stale' ? '#b45309' : '#dc2626';
+    const g = d?.gold; const s = d?.silver;
+    const gDiff = g ? g.ltp - (g.close || g.ltp) : 0;
+    const sDiff = s ? s.ltp - (s.close || s.ltp) : 0;
+    const gPct = g && g.close ? (gDiff / g.close * 100) : 0;
+    const sPct = s && s.close ? (sDiff / s.close * 100) : 0;
+    const gCol = gDiff >= 0 ? '#059669' : '#dc2626';
+    const sCol = sDiff >= 0 ? '#059669' : '#dc2626';
+    const inr0 = v => Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
     return (
-      <div className="rbar" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-        <McxCard title={`${t('gold').toUpperCase()} (10g) 995`} r={d?.gold} accent="#dc2626" changeColor={goldChg} />
-        <McxCard title={`${t('silver').toUpperCase()} (1kg)`} r={d?.silver} accent="#059669" changeColor={silverChg} />
-        <PushButtonCard onPush={pushToAll} pushing={pushing} />
+      <div className="rbar" style={{ display: 'flex', flexDirection: 'column', gap: 6, background: '#f8fafc', borderRadius: 8, padding: '8px 12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: statusCol, fontWeight: 700, fontSize: 13 }}>
+          <span style={{ fontSize: 16 }}>⚡</span>
+          <span>{live ? t('mcxLive') : (d?.status === 'stale' ? t('mcxStale') : t('offline'))}</span>
+          {d?.error && !live && <small style={{ color: '#64748b', fontWeight: 400, fontSize: 11, maxWidth: 180, whiteSpace: 'normal', marginLeft: 6 }}>{String(d.error).slice(0, 80)}</small>}
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 13 }}>
+          <div style={{ flex: 1, fontWeight: 600 }}>{t('gold').toUpperCase()} (10g) 995</div>
+          <div style={{ textAlign: 'right', fontWeight: 700 }}>₹ {inr0(g?.ltp)}</div>
+          <div style={{ textAlign: 'right', color: gCol, fontWeight: 600, minWidth: 72, fontSize: 12 }}>
+            {gDiff >= 0 ? '+' : ''}{gDiff.toFixed(2)} ({gDiff >= 0 ? '+' : ''}{gPct.toFixed(2)}%)
+          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 13, borderTop: '1px solid #e2e8f0', paddingTop: 6 }}>
+          <div style={{ flex: 1, fontWeight: 600 }}>{t('silver').toUpperCase()} (1kg)</div>
+          <div style={{ textAlign: 'right', fontWeight: 700 }}>₹ {inr0(s?.ltp)}</div>
+          <div style={{ textAlign: 'right', color: sCol, fontWeight: 600, minWidth: 72, fontSize: 12 }}>
+            {sDiff >= 0 ? '+' : ''}{sDiff.toFixed(2)} ({sDiff >= 0 ? '+' : ''}{sPct.toFixed(2)}%)
+          </div>
+        </div>
+        <button onClick={pushToAll} disabled={pushing || !g?.ltp} style={{
+          width: '100%', padding: '10px 14px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: 6, fontSize: 14, fontWeight: 600, cursor: pushing ? 'not-allowed' : 'pointer', opacity: pushing ? 0.8 : 1
+        }}>
+          {pushing ? t('pushing') : t('pushToAllPOS')}
+        </button>
+        {computedRates['24K'] && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginTop: 6 }}>
+            <RateCell label={t('gold24k')} rate={computedRates['24K']} color="#166534" />
+            <RateCell label={t('gold22k')} rate={computedRates['22K']} color="#166534" />
+            <RateCell label={t('gold20k')} rate={computedRates['20K']} color="#166534" />
+            <RateCell label={t('gold18k')} rate={computedRates['18K']} color="#166534" />
+            {computedRates['Silver 999'] && <RateCell label={t('silver999')} rate={computedRates['Silver 999']} color="#334155" />}
+            <div style={{ gridColumn: 'span 2' }} />
+          </div>
+        )}
       </div>
     );
   }

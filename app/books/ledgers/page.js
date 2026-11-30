@@ -181,9 +181,13 @@ const GST_API_HOST = 'gst-verification-api-get-profile-returns-data.p.rapidapi.c
   const title = mode === 'alter' ? t('ledgerAlteration') : mode === 'delete' ? t('ledgerDeletion') : t('ledgerCreation');
   const T = (k, key, label, extra = {}) => (<div className="lr"><label>{label} :</label>
     <input className="lf" ref={ref(k)} autoComplete="off" disabled={picking && k !== 'name'} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} {...extra} /></div>);
-  const bal = (k, key, label, unit) => (<div className="ob-r" style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}><span className="ob-l" style={{ whiteSpace: 'nowrap' }}>{label} ({unit}) :</span>
-    <div className="ob-row" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>{['Cr', 'Dr'].map(v => <label key={v} className="rd" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><input type="radio" name={key} disabled={picking} checked={f[key + '_t'] === v} onChange={() => setF({ ...f, [key + '_t']: v })} /> {v === 'Cr' ? 'Cr.' : 'Dr.'}</label>)}
-      <input className="lf ob-a" ref={ref(k)} inputMode="decimal" disabled={picking} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} style={{ width: 120 }} /></div></div>);
+	const bal = (k, key, label, unit) => (<div className="ob-r" style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '6px 0', minWidth: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <span className="ob-l" style={{ whiteSpace: 'nowrap' }}>{label} ({unit}) :</span>
+      {['Cr', 'Dr'].map(v => <label key={v} className="rd" style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 6 }}><input type="radio" name={key} disabled={picking} checked={f[key + '_t'] === v} onChange={() => setF({ ...f, [key + '_t']: v })} /> {v === 'Cr' ? 'Cr.' : 'Dr.'}</label>)}
+    </div>
+    <input className="lf ob-a" ref={ref(k)} inputMode="decimal" disabled={picking} value={f[key]} onChange={set(key)} onKeyDown={enter(k)} style={{ width: '100%' }} />
+  </div>);
   return (<div className="tg">
     <div className="tgt"><span>{title}</span></div>
     <div className="tgb">
